@@ -81,10 +81,10 @@ export const SECTIONS = {
     id: 'rover',
     name: 'Rovers',
     member: 'Rover',
-    ages: '18 and up',
+    ages: '18 to 30',
     ageFrom: 18,
-    // The wiki says Rovers join between 18 and 26 but gives no upper limit.
-    // 30 is a placeholder: CONFIRM WITH SCOUTS SOUTH AFRICA.
+    // Rovers join between 18 and 26 (wiki) and age out at 30 (confirmed by
+    // the 310 Scouts leaders; the wiki doesn't state it).
     ageOut: 30,
     next: null,
     color: '#b23a3a',
