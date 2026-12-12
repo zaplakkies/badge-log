@@ -8,6 +8,15 @@ personal log of their progress, and stay motivated.
 - **Tick off requirements** from a checklist built automatically from each wiki page,
   with notes and **photos** as evidence.
 - **Log meetings** and tick off what was done there.
+- **Catch up on past work**: tick requirements or whole badges off with the date they
+  were really done, not just today.
+- **See the journey**: from the scout's birth month, the app shows how long they have
+  left in their section, when each advancement level opens or is due (for example
+  Leaping Wolf before the 11th birthday), and how many requirements a month will get
+  them there in time.
+- **Logbook helper**: every badge with the date it was finished, each requirement with
+  its date, notes and photos. Copy it as text, copy or save photos (named by badge and
+  date), or print it / save it as a PDF. Handy for Leaping Wolf and Springbok logbooks.
 - **Make plans** with deadlines, and add them to the phone's calendar.
 - **Points, levels, streaks and achievements** to make badge work fun. There are no
   leaderboards: scouts only compete with themselves.
@@ -45,6 +54,7 @@ Copy the folder to any static host with HTTPS, for example GitHub Pages
 | `js/wiki.js` | Calls the wiki's MediaWiki API, finds badge pictures, caches responses on the device. |
 | `js/parse.js` | Turns a wiki page into safe HTML and a requirements checklist. |
 | `js/store.js` | The scout's log: badges, ticks, photos, plans, meetings, backups (IndexedDB). |
+| `js/age.js` | Age, time left in the section, level windows and the pace target. Section age limits and level age rules live in `js/sections.js` (`ageFrom`, `ageOut`, `LEVEL_AGES`). |
 | `js/game.js` | Points, levels, streaks and achievements. All calculated from the log, never stored, so they can't drift or be farmed. |
 | `js/views/*.js` | One file per screen. |
 | `sw.js` | Offline support. Bump `VERSION` when you add or rename files. |

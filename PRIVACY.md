@@ -9,6 +9,8 @@ scouts, parents, leaders and SCOUTS South Africa.
 Only on the scout's own device, in the browser's storage:
 
 - the nickname, section and emoji avatar the scout chooses
+- their **birth month and year** (not the day), used only to show how much time
+  they have left in their section and how fast to go to finish their advancement
 - which badges they are working on, what they have ticked off, and their notes
 - photos they choose to add (shrunk to save space)
 - their plans, deadlines and meeting log
@@ -19,8 +21,8 @@ Only on the scout's own device, in the browser's storage:
 - There are **no accounts** and no sign-in.
 - There is **no server**. Nothing the scout adds is uploaded anywhere.
 - There is **no analytics, tracking or advertising**.
-- The app asks for **no personal details**: no surname, date of birth, school,
-  location or contact details. Photos are only taken or chosen when the scout
+- Apart from birth month and year, the app asks for **no personal details**: no
+  surname, full date of birth, school, location or contact details. Photos are only taken or chosen when the scout
   presses the camera button.
 
 ## Who the app talks to

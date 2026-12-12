@@ -10,6 +10,7 @@ import badge from './views/badge.js';
 import log from './views/log.js';
 import plans from './views/plans.js';
 import me from './views/me.js';
+import logbook from './views/logbook.js';
 
 const routes = [
   [/^#\/welcome$/, welcome],
@@ -17,6 +18,7 @@ const routes = [
   [/^#\/badges(?:\/(\w+))?$/, browse],
   [/^#\/page\/(.+)$/, badge],
   [/^#\/log$/, log],
+  [/^#\/logbook(?:\/(.+))?$/, logbook],
   [/^#\/plans$/, plans],
   [/^#\/me$/, me],
 ];

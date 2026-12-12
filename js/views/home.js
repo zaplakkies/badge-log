@@ -3,9 +3,10 @@ import * as store from '../store.js';
 import { SECTIONS, shortName } from '../sections.js';
 import { meetingDialog } from './log.js';
 import { checkRewards } from '../app.js';
+import { journeyCard } from './journey.js';
 
 export default async function home({ profile, rerender }) {
-  const [summary, badges, plans] = await Promise.all([store.progress(), store.allBadges(), store.allPlans()]);
+  const [summary, badges, plans, journey] = await Promise.all([store.progress(), store.allBadges(), store.allPlans(), journeyCard(profile)]);
   const sec = SECTIONS[profile.section];
   const lvl = summary.level;
   const working = badges.filter((b) => b.status !== 'done')
@@ -34,6 +35,8 @@ export default async function home({ profile, rerender }) {
           <span>🎖️ ${summary.badgesDone + summary.advDone} earned</span>
         </div>
       </a>
+
+      ${journey}
 
       <div class="row gap quick">
         <button class="btn primary" id="log-meeting">📋 Log a meeting</button>

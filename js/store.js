@@ -71,11 +71,60 @@ export async function setItemDone(title, itemId, done, when = null) {
   return saveBadge(b);
 }
 
-export async function finishBadge(title, done = true) {
+/**
+ * A date the scout picked (YYYY-MM-DD) as a timestamp. Today keeps the real
+ * time; past days use midday so time zones can't shift them to another day.
+ */
+export function stamp(day) {
+  if (!day) return new Date().toISOString();
+  const now = new Date();
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  return day === todayStr ? now.toISOString() : new Date(day + 'T12:00').toISOString();
+}
+
+/** Nothing can be done after the badge was finished: pull later ticks back. */
+function clampToFinish(b) {
+  if (!b.completedAt) return;
+  for (const it of b.items) {
+    if (it.done && it.doneAt && it.doneAt > b.completedAt) it.doneAt = b.completedAt;
+  }
+}
+
+export async function finishBadge(title, done = true, day = null) {
   const b = await getBadge(title);
   b.status = done ? 'done' : 'working';
-  b.completedAt = done ? new Date().toISOString() : null;
+  b.completedAt = done ? stamp(day) : null;
+  clampToFinish(b);
   return saveBadge(b);
+}
+
+/** Change the date a ticked requirement was done. */
+export async function setItemDate(title, itemId, day) {
+  const b = await getBadge(title);
+  const it = b.items.find((i) => i.id === itemId);
+  if (it && it.done) it.doneAt = stamp(day);
+  return saveBadge(b);
+}
+
+/** "I've already done this badge": tick everything left and finish it on `day`. */
+export async function completeAll(title, day) {
+  const b = await getBadge(title);
+  const when = stamp(day);
+  for (const it of b.items) {
+    if (!it.done) { it.done = true; it.doneAt = when; }
+  }
+  b.status = 'done';
+  b.completedAt = when;
+  clampToFinish(b);
+  return saveBadge(b);
+}
+
+/** The latest date any requirement of this badge was ticked (YYYY-MM-DD). */
+export function lastTickDay(b) {
+  const dates = b.items.filter((i) => i.doneAt).map((i) => i.doneAt).sort();
+  if (!dates.length) return null;
+  const d = new Date(dates[dates.length - 1]);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 export async function removeBadge(title) {
@@ -158,7 +207,7 @@ export const allMeetings = () => db.all('meetings');
 export async function logMeeting({ date, notes, ticks }) {
   const m = { id: uid(), date, notes, ticks: ticks || [], createdAt: new Date().toISOString() };
   for (const t of m.ticks) {
-    await setItemDone(t.badge, t.itemId, true, new Date(date + 'T19:00').toISOString());
+    await setItemDone(t.badge, t.itemId, true, stamp(date));
   }
   await db.put('meetings', m);
   return m;
@@ -178,6 +227,34 @@ export async function newAchievements(summary) {
   const fresh = summary.achievements.filter((a) => a.unlocked && !seen.has(a.id));
   if (fresh.length) await setKV('seenAchievements', [...seen, ...fresh.map((a) => a.id)]);
   return fresh;
+}
+
+/**
+ * The scout's advancement track for their section, and how journey()
+ * needs it: progress per level (requirement counts for levels not started
+ * yet come from the wiki, cached on the device) plus recent pace.
+ */
+export async function advancementTrack(sectionId) {
+  const sec = SECTIONS[sectionId];
+  const mine = new Map((await allBadges()).map((b) => [b.title, b]));
+  const levels = await Promise.all(sec.advancement.map(async (title) => {
+    const b = mine.get(title);
+    if (b) {
+      const p = badgeProgress(b);
+      return { title, total: p.total, done: p.done, status: b.status, completedAt: b.completedAt, thumb: b.thumb, started: true };
+    }
+    let total = null;
+    try { total = (await loadPage(title)).requirements.length; } catch { /* offline and never loaded */ }
+    return { title, total, done: 0, status: 'not-started', started: false };
+  }));
+  const since = Date.now() - 8 * 7 * 864e5;
+  let recentTicks = 0;
+  for (const title of sec.advancement) {
+    for (const it of mine.get(title)?.items || []) {
+      if (it.done && it.doneAt && new Date(it.doneAt) >= since) recentTicks++;
+    }
+  }
+  return { levels, recentTicks };
 }
 
 export function badgeProgress(b) {

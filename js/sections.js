@@ -11,6 +11,9 @@ export const SECTIONS = {
     name: 'Meerkats',
     member: 'Meerkat',
     ages: '5 to 7',
+    ageFrom: 5,
+    ageOut: 7, // Burrowing Up Badge page: go up to Cubs after the 7th birthday
+    next: 'cub',
     color: '#e07b24',
     emoji: '🐾',
     advancement: [
@@ -31,6 +34,9 @@ export const SECTIONS = {
     name: 'Cubs',
     member: 'Cub',
     ages: '7 to 11',
+    ageFrom: 7,
+    ageOut: 11, // Cubs page: 7 to 11; Leaping Wolf page: done before the 11th birthday
+    next: 'scout',
     color: '#d9a400',
     emoji: '🐺',
     advancement: [
@@ -53,6 +59,9 @@ export const SECTIONS = {
     name: 'Scouts',
     member: 'Scout',
     ages: '11 to 18',
+    ageFrom: 11,
+    ageOut: 18, // Springbok page: everything done before the 18th birthday
+    next: 'rover',
     color: '#2f7d4f',
     emoji: '⛺',
     advancement: [
@@ -72,7 +81,12 @@ export const SECTIONS = {
     id: 'rover',
     name: 'Rovers',
     member: 'Rover',
-    ages: '18 to 30',
+    ages: '18 and up',
+    ageFrom: 18,
+    // The wiki says Rovers join between 18 and 26 but gives no upper limit.
+    // 30 is a placeholder: CONFIRM WITH SCOUTS SOUTH AFRICA.
+    ageOut: 30,
+    next: null,
     color: '#b23a3a',
     emoji: '🧭',
     advancement: [
@@ -90,6 +104,16 @@ export const SECTIONS = {
 };
 
 export const SECTION_LIST = Object.values(SECTIONS);
+
+// Age rules for individual advancement levels, from their wiki pages.
+// `from`: earliest age to start, `by`: must be finished before this age.
+export const LEVEL_AGES = {
+  'Burrowing Up Badge': { from: 7 - 6 / 52, note: 'Start 6 weeks before your 7th birthday' },
+  'Gold Wolf': { from: 9, note: 'Start after Silver Wolf, or at 9' },
+  'Leaping Wolf': { from: 10, by: 11, note: 'From 10, finished before your 11th birthday' },
+  'Link Badge': { from: 10.5, by: 11, note: 'From 10½, before you go up to Scouts' },
+  'Springbok Scout Award': { by: 18, note: 'Everything done before your 18th birthday' },
+};
 
 /** Turn a wiki page title into a shorter display name inside its section. */
 export function shortName(title, sectionId) {

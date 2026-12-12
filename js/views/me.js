@@ -5,11 +5,13 @@ import * as store from '../store.js';
 import * as wiki from '../wiki.js';
 import { sectionBadges } from './browse.js';
 import { APP_NAME, REPO_URL } from '../config.js';
+import { ageOn } from '../age.js';
 
 export default async function me({ profile, rerender, go }) {
   const s = await store.progress();
   const sec = SECTIONS[profile.section];
   const unlocked = s.achievements.filter((a) => a.unlocked).length;
+  const age = ageOn(profile.birth);
   let usage = '';
   try {
     const est = await navigator.storage.estimate();
@@ -20,7 +22,7 @@ export default async function me({ profile, rerender, go }) {
     html: html`
       <header class="hello">
         <span class="avatar">${profile.avatar}</span>
-        <div><h1>${profile.name}</h1><p class="muted">${sec.emoji} ${sec.name}</p></div>
+        <div><h1>${profile.name}</h1><p class="muted">${sec.emoji} ${sec.name}${age ? ` · ${age.years} years old` : ''}</p></div>
         <a class="btn ghost small" href="#/welcome">Edit</a>
       </header>
 

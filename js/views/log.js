@@ -50,7 +50,8 @@ export default async function logView({ rerender }) {
   return {
     html: html`
       <h1>My log</h1>
-      <div class="row gap"><button class="btn primary" id="log-meeting">📋 Log a meeting</button></div>
+      <div class="row wrap gap"><button class="btn primary" id="log-meeting">📋 Log a meeting</button>
+        <a class="btn" href="#/logbook">📖 Make my logbook</a></div>
 
       <h2>In progress <small class="muted">${working.length}</small></h2>
       ${working.length ? html`<div class="list">${working.map(row)}</div>` : html`<p class="muted">Nothing yet. <a href="#/badges">Find a badge</a> to work on.</p>`}

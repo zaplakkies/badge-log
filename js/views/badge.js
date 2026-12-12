@@ -6,6 +6,19 @@ import { checkRewards } from '../app.js';
 
 let tab = 'checklist';
 let lastTitle = '';
+// The day new ticks are dated. Today unless the scout is catching up on
+// older work; it stays set while they move between badges, until the app
+// is reopened or they switch back.
+let tickDay = today();
+
+/** Ask for a date the scout did something. Resolves YYYY-MM-DD or null. */
+async function askDate(heading, text, value, profile) {
+  const min = profile?.birth ? profile.birth + '-01' : '2000-01-01';
+  const f = await dialog(html`<h2>${heading}</h2>${text ? html`<p class="muted">${text}</p>` : ''}
+    <label>Date<input type="date" name="day" required value="${value || today()}" min="${min}" max="${today()}"></label>`.toString(),
+  { submitLabel: 'Save' });
+  return f ? f.get('day') : null;
+}
 
 export default async function badgeView(ctx) {
   const title = ctx.params[0];
@@ -52,8 +65,19 @@ export default async function badgeView(ctx) {
 
   const itemPhotos = (id) => photos.filter((p) => p.itemId === id);
 
+  if (tickDay > today()) tickDay = today();
+  const pastDay = tickDay !== today();
+  const dateBar = mine && mine.status !== 'done' && items.length ? html`
+    <div class="date-bar ${pastDay ? 'past' : ''}">
+      <span>📅 New ticks are dated <b>${pastDay ? niceDate(tickDay) : 'today'}</b></span>
+      ${pastDay
+        ? html`<span><button class="link" data-act="tick-date">Change</button> · <button class="link" data-act="tick-today">Today</button></span>`
+        : html`<button class="link" data-act="tick-date">Did it earlier?</button>`}
+    </div>` : '';
+
   const checklist = html`
     ${mine ? html`
+      ${dateBar}
       <div class="progress-line">
         <div class="bar"><i style="width:${prog.fraction * 100}%"></i></div>
         <span>${prog.done} of ${prog.total} done</span>
@@ -81,7 +105,7 @@ export default async function badgeView(ctx) {
               </label>
               ${mine ? html`
                 <div class="req-tools">
-                  ${it.doneAt ? html`<small class="muted">✔ ${niceDate(it.doneAt)}</small>` : ''}
+                  ${it.doneAt ? html`<button class="link small done-date" data-act="item-date" aria-label="Change the date you did this">✔ ${niceDate(it.doneAt)}</button>` : ''}
                   <button class="icon-btn" data-act="photo" aria-label="Add a photo">📷${itemPhotos(it.id).length ? html`<sup>${itemPhotos(it.id).length}</sup>` : ''}</button>
                   <button class="icon-btn" data-act="note" aria-label="Write a note">📝</button>
                   ${it.custom ? html`<button class="icon-btn" data-act="del-item" aria-label="Delete this task">🗑️</button>` : ''}
@@ -101,6 +125,8 @@ export default async function badgeView(ctx) {
         <button class="btn" data-act="add-item">➕ Add my own task</button>
         <button class="btn" data-act="plan">🗓️ Set a deadline</button>
         <button class="btn" data-act="photo-general">📷 Add photo</button>
+        <a class="btn" href="#/logbook/${encodeURIComponent(title)}">📖 Logbook</a>
+        ${mine.status !== 'done' ? html`<button class="btn" data-act="have-it">✔ I already finished this</button>` : ''}
       </div>
       ${photos.filter((p) => !p.itemId).length ? html`<h3>Photos</h3><div class="photo-strip">${photos.filter((p) => !p.itemId).map((p) => html`
         <button class="photo" data-act="view-photo" data-photo="${p.id}"><img src="${blobUrl(p.blob)}" alt="${p.caption || 'Photo'}"></button>`)}</div>` : ''}
@@ -123,7 +149,9 @@ export default async function badgeView(ctx) {
           <h1>${shortName(title, sid)}</h1>
           <p class="muted small">${sec.name} · ${kind === 'advancement' ? 'Advancement' : 'Badge'}
             ${mine ? html` · <span class="chip ${mine.status === 'done' ? 'good' : ''}">${mine.status === 'done' ? 'Finished' : 'In my log'}</span>` : ''}</p>
-          ${!mine ? html`<button class="btn primary" data-act="start">⭐ Add to my log</button>` : ''}
+          ${!mine ? html`<div class="row wrap gap">
+            <button class="btn primary" data-act="start">⭐ Add to my log</button>
+            <button class="btn" data-act="have-it">✔ I already have it</button></div>` : ''}
         </div>
       </header>
       ${page?.stale || (error && mine) ? html`<p class="note">📴 Offline: showing the saved copy.</p>` : ''}
@@ -177,7 +205,7 @@ export default async function badgeView(ctx) {
           }
           case 'tick': {
             const done = el.checked;
-            const b = await store.setItemDone(title, id, done);
+            const b = await store.setItemDone(title, id, done, store.stamp(tickDay));
             el.closest('.req').classList.toggle('done', done);
             if (done) toast(`+10 points`, '✅');
             await checkRewards();
@@ -185,8 +213,35 @@ export default async function badgeView(ctx) {
             if (done && p.done === p.total) celebrate();
             return again();
           }
+          case 'tick-date': {
+            const d = await askDate('When did you do it?', 'New ticks will use this date, so you can catch up on work you did before.', tickDay, ctx.profile);
+            if (d) { tickDay = d; again(); }
+            return;
+          }
+          case 'tick-today':
+            tickDay = today();
+            return again();
+          case 'item-date': {
+            const it = mine.items.find((i) => i.id === id);
+            const d = await askDate('When did you do this?', it.text.length > 120 ? it.text.slice(0, 120) + '…' : it.text, store.lastTickDay({ items: [it] }), ctx.profile);
+            if (d) { await store.setItemDate(title, id, d); await checkRewards(); again(); }
+            return;
+          }
+          case 'have-it': {
+            const d = await askDate(mine ? 'Already finished?' : 'Already have this badge?',
+              'Everything will be ticked and the badge marked as finished on this date.', mine ? store.lastTickDay(mine) || today() : today(), ctx.profile);
+            if (!d) return;
+            if (!mine) await store.startBadge(title, { thumb, section: sid, requirements: page?.requirements || [] });
+            await store.completeAll(title, d);
+            celebrate();
+            toast(kind === 'advancement' ? 'Level added to your log' : 'Badge added to your log', '🏅');
+            await checkRewards();
+            return again();
+          }
           case 'finish': {
-            await store.finishBadge(title, true);
+            const d = await askDate('When did you finish?', 'Usually the day you did the last requirement.', store.lastTickDay(mine) || today(), ctx.profile);
+            if (!d) return;
+            await store.finishBadge(title, true, d);
             celebrate();
             toast(kind === 'advancement' ? 'Level complete! +150 points' : 'Badge finished! +50 points', '🏅');
             await checkRewards();
