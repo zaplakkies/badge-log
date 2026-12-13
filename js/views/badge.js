@@ -36,10 +36,10 @@ export default async function badgeView(ctx) {
     // The wiki answered but has no such page (vs. no connection at all).
     const missing = error && !(error instanceof TypeError);
     return html`<a class="back" href="#/badges">‹ Badges</a>
-      <div class="empty"><p class="big">${missing ? '🤷' : '📡'}</p><p>Couldn't load “${title}”.</p>
+      <div class="empty"><p class="big">${missing ? '🤷' : wiki.unreachable().icon}</p><p>Couldn't load “${title}”.</p>
       <p class="muted">${missing
         ? "The Scout Wiki doesn't have this page. It may have been renamed or removed."
-        : "This page hasn't been saved on this device yet. Connect to the internet and try again."}</p>
+        : `This page hasn't been saved on this device yet. ${wiki.unreachable().text}`}</p>
       ${missing ? html`<a class="btn" href="#/badges">Back to badges</a>` : html`<button class="btn" data-reload>Try again</button>`}</div>`;
   }
 
@@ -154,7 +154,7 @@ export default async function badgeView(ctx) {
             <button class="btn" data-act="have-it">✔ I already have it</button></div>` : ''}
         </div>
       </header>
-      ${page?.stale || (error && mine) ? html`<p class="note">📴 Offline: showing the saved copy.</p>` : ''}
+      ${page?.stale || (error && mine) ? html`<p class="note">${navigator.onLine === false ? '📴 Offline' : "🛠️ The Scout Wiki isn't answering"}: showing the saved copy.</p>` : ''}
       <div class="seg" role="tablist">
         <button role="tab" data-act="tab-checklist" aria-selected="${tab === 'checklist'}">Checklist</button>
         <button role="tab" data-act="tab-page" aria-selected="${tab === 'page'}">Wiki page</button>
@@ -290,7 +290,7 @@ export default async function badgeView(ctx) {
               await store.refreshBadge(title);
               toast('Checklist updated from the wiki', '🔄');
             } catch {
-              toast('Needs an internet connection', '📡');
+              toast(wiki.unreachable().short, wiki.unreachable().icon);
             }
             return again();
           case 'remove':

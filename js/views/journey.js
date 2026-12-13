@@ -20,6 +20,8 @@ function paceText(j) {
       return j.sec.next
         ? { icon: '🎉', text: `You're old enough to go up to ${SECTIONS[j.sec.next].name}! Chat to your leader about going up.`, cls: 'good' }
         : { icon: '🎉', text: `You've reached the end of your ${j.sec.name} years. Thank you for everything you've done!`, cls: 'good' };
+    case 'unknown':
+      return { icon: '🧭', text: `To work out your pace, the app needs each level's requirements from the Scout Wiki. Open each level once while the wiki is reachable.`, cls: '' };
     case 'ahead':
       return { icon: '🌟', text: `You're on track! Keep going at ${target} and you'll finish before you move up. ${did}`, cls: 'good' };
     case 'close':

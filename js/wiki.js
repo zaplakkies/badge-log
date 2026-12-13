@@ -9,6 +9,17 @@ export const WIKI = 'https://scoutwiki.scouts.org.za';
 const API = WIKI + '/w/api.php';
 const DAY = 24 * 60 * 60 * 1000;
 
+/**
+ * Why the wiki couldn't be reached, in words for a scout. When the device is
+ * online the wiki itself is down or turning the app away (for example a
+ * security check on the wiki's side), so "connect to the internet" is wrong.
+ */
+export function unreachable() {
+  return navigator.onLine === false
+    ? { icon: '📡', short: 'No internet connection', text: 'You seem to be offline. Connect to the internet and try again.' }
+    : { icon: '🛠️', short: "Can't reach the Scout Wiki right now", text: "You're online, but the Scout Wiki isn't answering the app right now. It may be down or busy. Try again later. Badges you've opened before still work." };
+}
+
 export const pageUrl = (title) => `${WIKI}/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`;
 
 async function apiGet(params) {

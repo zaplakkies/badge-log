@@ -98,6 +98,7 @@ export function journey(profile, levels, recentTicks, now = new Date()) {
   let mood;
   if (remaining === 0 && !unknown) mood = 'done';
   else if (left <= 0) mood = 'over';
+  else if (unknown) mood = 'unknown'; // can't work out a pace without every level's requirements
   else if (recentPerMonth >= neededPerMonth) mood = 'ahead';
   else if (recentPerMonth >= neededPerMonth * 0.6) mood = 'close';
   else mood = 'push';

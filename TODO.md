@@ -8,6 +8,12 @@
   - Badge content is fetched live from the SSA Scout Wiki and is not copied into the app.
   - Nothing leaves the scout's device: no accounts, no server, no tracking (POPIA).
   - Scouts tick things off themselves; leaders still do the official sign-off.
+- [ ] **Urgent: ask the wiki's administrators to let the app through Cloudflare.** Since
+  Dec 2026 the wiki sits behind a Cloudflare security check that blocks the app's API calls
+  (they come back 403 "Just a moment…" with `cf-mitigated: challenge`, so the browser
+  reports a CORS error and nothing loads). Apps can't pass a check made for people. Ask
+  for a Cloudflare rule that skips the challenge for `/w/api.php` (and `/w/images/`, for
+  badge pictures), at least for requests with `Origin: https://zaplakkies.github.io`.
 - [ ] Ask them to confirm:
   - permission to use the Scout Wiki this way
   - the age rules used for the age countdown (`js/sections.js`: `ageFrom`, `ageOut`, `LEVEL_AGES`)

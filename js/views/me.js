@@ -102,7 +102,7 @@ export default async function me({ profile, rerender, go }) {
           }
           status.textContent = `✔ All ${titles.length} ${sec.name} badges saved for offline use.`;
         } catch {
-          status.textContent = 'Stopped: lost the internet connection. Try again later; what was saved is kept.';
+          status.textContent = `Stopped: ${wiki.unreachable().short.toLowerCase()}. Try again later; what was saved is kept.`;
         }
         btn.disabled = false;
       };

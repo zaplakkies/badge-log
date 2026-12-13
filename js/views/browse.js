@@ -28,8 +28,9 @@ export default async function browse({ profile, params }) {
   try {
     groups = await sectionBadges(sec);
   } catch (e) {
-    return html`${tabs(sid)}<div class="empty"><p class="big">📡</p><p>Couldn't reach the Scout Wiki.</p>
-      <p class="muted">Connect to the internet once to load the badges. After that they work offline.</p>
+    const why = wiki.unreachable();
+    return html`${tabs(sid)}<div class="empty"><p class="big">${why.icon}</p><p>Couldn't load the ${sec.name} badges.</p>
+      <p class="muted">${why.text} Once a section has loaded, it works offline.</p>
       <button class="btn" data-reload>Try again</button></div>`;
   }
   const mine = new Map((await store.allBadges()).map((b) => [b.title, b]));
@@ -88,7 +89,7 @@ export default async function browse({ profile, params }) {
             ? html`<h2>Requirements that mention “${q.value}”</h2><div class="badge-grid">${hits.map(card)}</div>`
             : html`<p class="muted">No ${sec.name} badges mention “${q.value}”.</p>`);
         } catch {
-          results.innerHTML = '<p class="muted">Searching inside requirements needs an internet connection.</p>';
+          results.innerHTML = String(html`<p class="muted">${wiki.unreachable().short}, so searching inside requirements isn't available.</p>`);
         }
       };
     },
