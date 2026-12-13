@@ -22,6 +22,8 @@ personal log of their progress, and stay motivated.
   leaderboards: scouts only compete with themselves.
 - **Works offline** (at camp) and installs on Android, iPhone or a computer
   straight from the browser.
+  (see **Me → How to install the app**, or `#/install`, for step-by-step help,
+  including what to check when parental controls like Family Link block it).
 - **Private by design**: no accounts, no server, no tracking. Everything stays on the
   scout's own device. Backups are a file the scout controls.
 

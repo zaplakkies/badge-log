@@ -367,3 +367,10 @@ dialog.sheet h2 { margin: 0; }
   .muted, .lb-note, .lb-reqs > li.todo { color: #444; }
 }
 .lb-sub { margin: 4px 0 0; padding-left: 18px; font-size: .9rem; }
+
+/* Install help */
+.steps { padding-left: 1.4em; margin: 8px 0; }
+.steps li { margin: 6px 0; }
+ul.help { padding-left: 1.1em; margin: 8px 0 0; }
+ul.help li { margin: 0 0 10px; }
+.install-hint { font-size: .9rem; margin: 10px 2px 0; }

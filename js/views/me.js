@@ -69,6 +69,7 @@ export default async function me({ profile, rerender, go }) {
       </div>
 
       ${window.installPrompt ? html`<button class="btn primary" id="install">📲 Install ${APP_NAME} on this device</button>` : ''}
+      <a class="btn" href="#/install">❓ How to install the app</a>
 
       <h2>About</h2>
       <div class="card stack small">

@@ -11,6 +11,7 @@ import log from './views/log.js';
 import plans from './views/plans.js';
 import me from './views/me.js';
 import logbook from './views/logbook.js';
+import install from './views/install.js';
 
 const routes = [
   [/^#\/welcome$/, welcome],
@@ -21,6 +22,7 @@ const routes = [
   [/^#\/logbook(?:\/(.+))?$/, logbook],
   [/^#\/plans$/, plans],
   [/^#\/me$/, me],
+  [/^#\/install$/, install],
 ];
 
 const view = $('#view');

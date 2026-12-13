@@ -3,7 +3,7 @@
 //  - Badge images from the wiki: cached the first time they're seen.
 //  - Wiki API calls: not handled here; the app caches those itself in IndexedDB.
 
-const VERSION = 'v4';
+const VERSION = 'v5';
 const SHELL = `shell-${VERSION}`;
 const IMAGES = 'wiki-images';
 const FILES = [
@@ -26,6 +26,7 @@ const FILES = [
   'js/views/badge.js',
   'js/views/browse.js',
   'js/views/home.js',
+  'js/views/install.js',
   'js/views/journey.js',
   'js/views/log.js',
   'js/views/logbook.js',

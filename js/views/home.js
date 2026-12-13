@@ -4,6 +4,7 @@ import { SECTIONS, shortName } from '../sections.js';
 import { meetingDialog } from './log.js';
 import { checkRewards } from '../app.js';
 import { journeyCard } from './journey.js';
+import { isInstalled } from './install.js';
 
 export default async function home({ profile, rerender }) {
   const [summary, badges, plans, journey] = await Promise.all([store.progress(), store.allBadges(), store.allPlans(), journeyCard(profile)]);
@@ -42,6 +43,7 @@ export default async function home({ profile, rerender }) {
         <button class="btn primary" id="log-meeting">📋 Log a meeting</button>
         <a class="btn" href="#/badges">🔍 Find a badge</a>
       </div>
+      ${isInstalled() ? '' : html`<p class="install-hint"><a href="#/install">📲 Put Badge Log on your home screen</a> so it opens like an app and works at camp.</p>`}
 
       <h2>Working on</h2>
       ${working.length ? html`<div class="list">${working.slice(0, 6).map((b) => {
