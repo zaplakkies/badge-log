@@ -3,7 +3,7 @@
 //  - Badge images from the wiki: cached the first time they're seen.
 //  - Wiki API calls: not handled here; the app caches those itself in IndexedDB.
 
-const VERSION = 'v5';
+const VERSION = 'v6';
 const SHELL = `shell-${VERSION}`;
 const IMAGES = 'wiki-images';
 const FILES = [

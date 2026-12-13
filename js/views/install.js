@@ -24,7 +24,7 @@ const GUIDES = {
       'Tap <b>Install app</b>. On some devices it says <b>Add to home screen</b>, then <b>Install</b>.',
       `Confirm. ${APP_NAME} appears on your home screen and in your app list.`,
     ],
-    tip: 'If you only see <b>Add to home screen</b> with no Install option, that is fine: tap it, then <b>Add</b>. It makes a shortcut that opens the same app.',
+    tip: 'If you only see <b>Add to home screen</b> with no Install option, that is fine: tap it, then <b>Add</b>. It makes a shortcut that opens the same app. If neither option is in the menu, see <b>Can\u2019t install it?</b> below.',
   },
   samsung: {
     title: 'Samsung Internet',
@@ -100,10 +100,14 @@ export default async function install() {
           <li><b>Not in private or incognito mode.</b> Installing is switched off there, and nothing you add would be kept.</li>
           <li><b>Give it a moment.</b> On the very first visit Chrome may only show <b>Add to home screen</b>. Browse a few screens,
             then look in the menu again.</li>
-          <li><b>Parental controls (Google Family Link).</b> On a child's Google account, a parent's settings can stop new apps
-            being added. The browser may show no install option, or it may say a parent must approve. A parent can check
-            the child's settings in the <b>Family Link</b> app, under the device's <b>Controls</b> (for example app approvals and
-            Chrome restrictions), or try installing while signed in with a parent's account on the tablet. We can't change this from the app.</li>
+          <li><b>Chrome shows neither option? (child accounts / Family Link)</b> On tablets set up for a child with
+            Family Link, Chrome can hide <b>Install app</b> and <b>Add to home screen</b> for every website. Another browser
+            usually still works: use <b>Samsung Internet</b> (☰ → <b>Add page to</b> → <b>Home screen</b>). It comes with Samsung
+            devices and is free on Google Play for other Android tablets (a parent approves the download in Family Link).
+            <b>Firefox</b> also works. Start using ${APP_NAME} in that browser from the beginning, because your log is kept
+            per browser (or move it with a backup, see below).</li>
+          <li><b>Google Kids Space</b> only shows apps installed from Google Play, so a home-screen shortcut won't appear
+            inside Kids Space. Use ${APP_NAME} with Kids Space switched off for now.</li>
           <li><b>School or work devices</b> are often locked down the same way. Ask whoever manages the device.</li>
           <li><b>Still stuck?</b> You don't have to install it. Everything works in the browser too: just bookmark this page.
             Your log is saved in that browser on this device, so keep using the same one.</li>
