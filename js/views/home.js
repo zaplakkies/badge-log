@@ -45,6 +45,8 @@ export default async function home({ profile, rerender }) {
       </div>
       ${isInstalled() ? '' : html`<p class="install-hint"><a href="#/install">📲 Put Badge Log on your home screen</a> so it opens like an app and works at camp.</p>`}
 
+      <p class="muted small">📒 This is your own log. It isn't sent to Scouts Digital: your leader records official advancement there.</p>
+
       <h2>Working on</h2>
       ${working.length ? html`<div class="list">${working.slice(0, 6).map((b) => {
         const p = store.badgeProgress(b);

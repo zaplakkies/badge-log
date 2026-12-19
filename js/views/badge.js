@@ -85,10 +85,10 @@ export default async function badgeView(ctx) {
       <p class="note">Here's what this ${kind === 'advancement' ? 'level' : 'badge'} asks for. Add it to your log to start ticking things off.</p>`}
 
     ${allDone ? html`<div class="banner good">
-      <p><b>🎉 Everything is ticked!</b> Mark it as finished, then show your leader so they can sign it off.</p>
+      <p><b>🎉 Everything is ticked!</b> Mark it as finished, then show your leader so they can sign it off and record it in Scouts Digital.</p>
       <button class="btn primary" data-act="finish">Mark as finished</button></div>` : ''}
     ${mine?.status === 'done' ? html`<div class="banner good">
-      <p><b>🏅 Finished ${niceDate(mine.completedAt)}.</b> Remember: your leader still does the official sign-off.</p>
+      <p><b>🏅 Finished ${niceDate(mine.completedAt)}.</b> Remember: this app doesn't update Scouts Digital. Your leader does the official sign-off and records it there.</p>
       <button class="link" data-act="unfinish">Not finished after all?</button></div>` : ''}
 
     ${items.length ? groups.map((g) => html`
@@ -154,7 +154,9 @@ export default async function badgeView(ctx) {
             <button class="btn" data-act="have-it">✔ I already have it</button></div>` : ''}
         </div>
       </header>
-      ${page?.stale || (error && mine) ? html`<p class="note">${navigator.onLine === false ? '📴 Offline' : "🛠️ The Scout Wiki isn't answering"}: showing the saved copy.</p>` : ''}
+      ${page?.snapshot ? html`<p class="note">📚 The Scout Wiki can't be reached right now, so this comes from the app's saved copy
+        of the wiki (${wiki.snapshotMonth(page.snapshot)}). Check the wiki later for any changes.</p>` : ''}
+      ${!page?.snapshot && (page?.stale || (error && mine)) ? html`<p class="note">${navigator.onLine === false ? '📴 Offline' : "🛠️ The Scout Wiki isn't answering"}: showing the saved copy.</p>` : ''}
       <div class="seg" role="tablist">
         <button role="tab" data-act="tab-checklist" aria-selected="${tab === 'checklist'}">Checklist</button>
         <button role="tab" data-act="tab-page" aria-selected="${tab === 'page'}">Wiki page</button>

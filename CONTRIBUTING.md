@@ -19,7 +19,9 @@ size; most scouts use phones.
 1. **Privacy first.** Read [PRIVACY.md](PRIVACY.md). Nothing may leave the device
    except requests to the Scout Wiki.
 2. **Don't copy wiki content into the repository.** Badge requirements and
-   pictures are © SCOUTS South Africa and must always be fetched live.
+   pictures are © SCOUTS South Africa and are fetched live. The one exception
+   is `snapshot/`, a saved copy of the badge pages only, used when the live wiki
+   can't be reached. It is built by `tools/build_snapshot.py`; don't edit it by hand.
 3. **Don't use SCOUTS South Africa branding** (name as the app name, logos,
    emblems) unless the organisation has approved it.
 4. **Be kind to the wiki.** It is run by volunteers. Cache responses, batch API

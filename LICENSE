@@ -22,4 +22,7 @@ SOFTWARE.
 
 Note: this licence covers the app's own code only. Badge requirements, badge
 pictures and other content loaded from the SCOUTS South Africa Wiki are
-copyright SCOUTS South Africa and are not part of this repository.
+copyright SCOUTS South Africa and are not covered by this licence. This
+includes the saved copy of badge pages in the snapshot/ folder, which is a
+temporary fallback while the live wiki can't be reached by the app, and will
+be removed if SCOUTS South Africa asks.

@@ -57,6 +57,7 @@ Copy the folder to any static host with HTTPS, for example GitHub Pages
 | `js/parse.js` | Turns a wiki page into safe HTML and a requirements checklist. |
 | `js/store.js` | The scout's log: badges, ticks, photos, plans, meetings, backups (IndexedDB). |
 | `js/age.js` | Age, time left in the section, level windows and the pace target. Section age limits and level age rules live in `js/sections.js` (`ageFrom`, `ageOut`, `LEVEL_AGES`). |
+| `snapshot/` | A saved copy of the badge pages (built by `tools/build_snapshot.py` from an offline copy of the wiki). Used only when the live wiki can't be reached and the device has no copy of its own. © SCOUTS South Africa. |
 | `js/game.js` | Points, levels, streaks and achievements. All calculated from the log, never stored, so they can't drift or be farmed. |
 | `js/views/*.js` | One file per screen. |
 | `sw.js` | Offline support. Bump `VERSION` when you add or rename files. |

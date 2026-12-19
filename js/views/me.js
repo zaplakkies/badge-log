@@ -74,9 +74,9 @@ export default async function me({ profile, rerender, go }) {
       <h2>About</h2>
       <div class="card stack small">
         <p><b>${APP_NAME}</b> is a free, open-source app made by volunteers. It is not an official SCOUTS South Africa app.</p>
-        <p>Badge requirements and pictures come live from the <a href="${wiki.WIKI}" target="_blank" rel="noopener">SCOUTS South Africa Wiki</a> and are © SCOUTS South Africa.</p>
+        <p>Badge requirements and pictures come live from the <a href="${wiki.WIKI}" target="_blank" rel="noopener">SCOUTS South Africa Wiki</a> and are © SCOUTS South Africa. When the wiki can't be reached, the app uses a saved copy of the badge pages.</p>
         <p>🔒 <b>Privacy:</b> there are no accounts, no tracking and no adverts. Everything you add stays on this device. The app only talks to the Scout Wiki to load badges.</p>
-        <p>✍️ Ticking things off here is your own log. Your leader still checks and signs off badges officially.</p>
+        <p>✍️ Ticking things off here is your own log. It is <b>not</b> sent to Scouts Digital: your leader still checks, signs off and records badges there.</p>
         <p><a href="${REPO_URL}" target="_blank" rel="noopener">Source code</a></p>
       </div>
 

@@ -20,6 +20,9 @@ export function unreachable() {
     : { icon: '🛠️', short: "Can't reach the Scout Wiki right now", text: "You're online, but the Scout Wiki isn't answering the app right now. It may be down or busy. Try again later. Badges you've opened before still work." };
 }
 
+/** "Dec 2026" for a snapshot date. */
+export const snapshotMonth = (d) => new Date(d + 'T12:00').toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
+
 export const pageUrl = (title) => `${WIKI}/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`;
 
 async function apiGet(params) {
@@ -36,13 +39,31 @@ async function apiGet(params) {
 
 const refreshing = new Set();
 
+// --- Saved copy (snapshot) -------------------------------------------------
+// snapshot/ holds the badge pages from an offline copy of the wiki, built by
+// tools/build_snapshot.py. It's only used when the live wiki can't be reached
+// and the device has no copy of its own.
+
+let snapIndex = null;
+function snapshotIndex() {
+  snapIndex ||= fetch('snapshot/index.json')
+    .then((r) => { if (!r.ok) throw new Error('No saved copy'); return r.json(); })
+    .catch((e) => { snapIndex = null; throw e; });
+  return snapIndex;
+}
+
+/** When the saved copy was made (YYYY-MM-DD), or null if there isn't one. */
+export async function snapshotDate() {
+  try { return (await snapshotIndex()).built; } catch { return null; }
+}
+
 /**
  * Fetch with a device cache. Fresh copies are used for `maxAge`; after that we
  * try the network and fall back to the old copy when offline.
  * With `background`, an old copy is shown straight away and quietly
  * refreshed for next time (used for badge lists, which are slow to build).
  */
-async function cached(key, maxAge, fetcher, { background = false } = {}) {
+async function cached(key, maxAge, fetcher, { background = false, fallback = null } = {}) {
   const hit = await db.get('wiki', key).catch(() => null);
   if (hit && Date.now() - hit.at < maxAge) return hit.value;
   const fetchAndStore = async () => {
@@ -61,6 +82,14 @@ async function cached(key, maxAge, fetcher, { background = false } = {}) {
     return await fetchAndStore();
   } catch (err) {
     if (hit) return { ...hit.value, stale: true };
+    if (fallback) {
+      let value;
+      try {
+        const idx = await snapshotIndex();
+        value = await fallback(idx);
+      } catch { /* not in the saved copy either */ }
+      if (value) return { ...value, snapshot: (await snapshotIndex()).built };
+    }
     throw err;
   }
 }
@@ -154,12 +183,19 @@ export function categoryPages(category) {
     });
     const images = await badgeImages(titles);
     return { pages: titles.map((title) => ({ title, thumb: images[title] })) };
-  }, { background: true });
+  }, {
+    background: true,
+    fallback: (idx) => idx.categories[category]
+      && { pages: idx.categories[category].map((title) => ({ title, thumb: idx.thumbs[title] || null })) },
+  });
 }
 
 /** Badge pictures for a list of titles (used for advancement levels). */
 export function thumbnails(titles) {
-  return cached('thumbs3:' + titles.join('|'), 7 * DAY, async () => ({ map: await badgeImages(titles) }), { background: true });
+  return cached('thumbs3:' + titles.join('|'), 7 * DAY, async () => ({ map: await badgeImages(titles) }), {
+    background: true,
+    fallback: (idx) => ({ map: Object.fromEntries(titles.map((t) => [t, idx.thumbs[idx.redirects[t] || t] || null])) }),
+  });
 }
 
 /** A page's rendered HTML, as the wiki shows it. */
@@ -170,6 +206,15 @@ export function page(title, { refresh = false } = {}) {
       prop: 'text|displaytitle|revid', disableeditsection: '1', disabletoc: '1',
     });
     return { title: data.parse.title, html: data.parse.text, revid: data.parse.revid };
+  }, {
+    fallback: async (idx) => {
+      const file = idx.pages[idx.redirects[title] || title];
+      if (!file) return null;
+      const res = await fetch('snapshot/' + file);
+      if (!res.ok) return null;
+      const p = await res.json();
+      return { title: p.title, html: p.html, revid: null };
+    },
   });
 }
 

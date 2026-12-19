@@ -3,7 +3,7 @@
 //  - Badge images from the wiki: cached the first time they're seen.
 //  - Wiki API calls: not handled here; the app caches those itself in IndexedDB.
 
-const VERSION = 'v7';
+const VERSION = 'v8';
 const SHELL = `shell-${VERSION}`;
 const IMAGES = 'wiki-images';
 const FILES = [
@@ -56,8 +56,11 @@ self.addEventListener('fetch', (e) => {
   if (url.origin === self.location.origin) {
     // The app's own files: fresh from the network when online (so updates
     // arrive straight away), from the cache when offline.
+    // Saved wiki pages (snapshot/) get their own cache, kept across app
+    // updates, so pages a scout has opened stay available offline.
+    const isSnapshot = url.pathname.includes('/snapshot/');
     e.respondWith((async () => {
-      const cache = await caches.open(SHELL);
+      const cache = await caches.open(isSnapshot ? 'snapshot-data' : SHELL);
       try {
         // no-cache: always check with the server, so the browser's own HTTP
         // cache can't hand out an old version of the app.
@@ -65,7 +68,9 @@ self.addEventListener('fetch', (e) => {
         if (res.ok) cache.put(req, res.clone());
         return res;
       } catch {
-        return (await cache.match(req, { ignoreSearch: true })) || cache.match('index.html');
+        const hit = await cache.match(req, { ignoreSearch: true });
+        if (hit || isSnapshot) return hit || Response.error();
+        return cache.match('index.html');
       }
     })());
     return;

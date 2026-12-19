@@ -9,7 +9,7 @@ export async function sectionBadges(sec) {
     wiki.thumbnails(sec.advancement),
     ...sec.groups.map((g) => wiki.categoryPages(g.category)),
   ]);
-  return [
+  const list = [
     { id: 'advancement', name: 'Advancement', badges: sec.advancement.map((t) => ({ title: t, thumb: adv.map[t] || null })) },
     ...sec.groups.map((g, i) => ({
       id: g.id,
@@ -19,6 +19,9 @@ export async function sectionBadges(sec) {
         .sort((a, b) => a.title.localeCompare(b.title)),
     })),
   ];
+  // Came from the app's saved copy because the live wiki couldn't be reached.
+  list.snapshot = [adv, ...groups].find((g) => g.snapshot)?.snapshot || null;
+  return list;
 }
 
 export default async function browse({ profile, params }) {
@@ -55,6 +58,8 @@ export default async function browse({ profile, params }) {
       <p id="deep" class="muted small" hidden>
         <button class="link" id="deep-btn">Search inside the badge requirements too</button>
       </p>
+      ${groups.snapshot ? html`<p class="note">📚 The Scout Wiki can't be reached right now, so these badges come from the app's
+        saved copy of the wiki (${wiki.snapshotMonth(groups.snapshot)}). Badges added to the wiki since then won't show yet.</p>` : ''}
       <div id="results"></div>
       <div id="groups">
         ${groups.map((g) => html`

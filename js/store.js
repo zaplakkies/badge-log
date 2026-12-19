@@ -30,7 +30,7 @@ export const allBadges = () => db.all('badges');
 export async function loadPage(title, opts) {
   const p = await wiki.page(title, opts);
   const parsed = parsePage(p.html);
-  return { title: p.title, revid: p.revid, stale: !!p.stale, ...parsed };
+  return { title: p.title, revid: p.revid, stale: !!p.stale, snapshot: p.snapshot || null, ...parsed };
 }
 
 /** Add a badge to the scout's log with the checklist from the wiki. */

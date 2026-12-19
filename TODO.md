@@ -14,6 +14,12 @@
   reports a CORS error and nothing loads). Apps can't pass a check made for people. Ask
   for a Cloudflare rule that skips the challenge for `/w/api.php` (and `/w/images/`, for
   badge pictures), at least for requests with `Origin: https://zaplakkies.github.io`.
+- [ ] Ask whether the saved copy of badge pages in `snapshot/` (fallback while the wiki
+  blocks the app) may stay in the public repository, or should come out once the
+  whitelist rule is in place.
+- [ ] Scouts Digital: discuss OAuth sign-in and APIs (John Roux, National Chair: IT) so
+  the app can read a scout's official advancement and send ticks to Scouts Digital,
+  keeping it as the source of truth while the app still works offline.
 - [ ] Ask them to confirm:
   - permission to use the Scout Wiki this way
   - the age rules used for the age countdown (`js/sections.js`: `ageFrom`, `ageOut`, `LEVEL_AGES`)
